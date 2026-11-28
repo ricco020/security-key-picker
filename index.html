@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security Key Picker: which FIDO2 key fits your devices and needs</title>
+<meta name="description" content="Answer four questions (ports, iPhone, extra protocols, open firmware) and see which hardware security key families fit: YubiKey 5, Yubico Security Key, Google Titan, SoloKeys Solo V2, Token2 T2F2.">
+<link rel="canonical" href="https://ricco020.github.io/security-key-picker/">
+<style>
+:root{--ink:#1c1a17;--paper:#f4efe6;--accent:#b4441f;--line:#d6cdbd}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Georgia,"Iowan Old Style",serif}
+main{max-width:760px;margin:0 auto;padding:2.5rem 1.25rem}
+h1{font-size:2rem;line-height:1.15;margin:0 0 .5rem}
+fieldset{border:1px solid var(--line);margin:1rem 0;padding:.8rem 1rem}
+legend{font-weight:bold;padding:0 .3rem}
+label{display:block;margin:.25rem 0}
+#out{border-left:4px solid var(--accent);padding:.5rem 1rem;background:#fff8ee;margin-top:1.2rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin-top:1rem}
+td,th{border:1px solid var(--line);padding:.35rem .5rem;text-align:left}
+footer{margin-top:2rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Security Key Picker</h1>
+<p>Four questions, then the key families that match. Everything runs in your browser, nothing is sent anywhere. Protocol and connector data come from the vendor model tables summarised in the comparison linked below.</p>
+<form id="f">
+<fieldset><legend>1. Which port will you plug it into most?</legend>
+<label><input type="radio" name="port" value="c" checked> USB-C</label>
+<label><input type="radio" name="port" value="a"> USB-A</label>
+</fieldset>
+<fieldset><legend>2. Do you need it on an iPhone with a Lightning port (iPhone 14 or earlier)?</legend>
+<label><input type="radio" name="light" value="no" checked> No, or NFC tap is fine</label>
+<label><input type="radio" name="light" value="yes"> Yes, I want to plug it into Lightning</label>
+</fieldset>
+<fieldset><legend>3. Do you need more than FIDO2 / passkeys?</legend>
+<label><input type="checkbox" name="extra" value="totp"> TOTP codes stored on the key</label>
+<label><input type="checkbox" name="extra" value="pgp"> OpenPGP (signing, SSH)</label>
+<label><input type="checkbox" name="extra" value="piv"> PIV smart card</label>
+<label><input type="checkbox" name="extra" value="hmac"> HMAC challenge-response (KeePassXC database unlock)</label>
+</fieldset>
+<fieldset><legend>4. Do you want open-source firmware you can audit?</legend>
+<label><input type="radio" name="open" value="no" checked> Not required</label>
+<label><input type="radio" name="open" value="yes"> Yes</label>
+</fieldset>
+</form>
+<div id="out" aria-live="polite"></div>
+<h2>Reference table</h2>
+<table>
+<tr><th>Family</th><th>Connectors</th><th>Protocols</th></tr>
+<tr><td>YubiKey 5 NFC / 5C NFC</td><td>USB-A or USB-C, plus NFC</td><td>FIDO2, U2F, OATH-TOTP/HOTP, Yubico OTP, PIV, OpenPGP, HMAC challenge-response</td></tr>
+<tr><td>YubiKey 5Ci</td><td>USB-C + Lightning</td><td>Same as YubiKey 5</td></tr>
+<tr><td>Yubico Security Key NFC / C NFC</td><td>USB-A or USB-C, plus NFC</td><td>FIDO2, U2F</td></tr>
+<tr><td>Google Titan</td><td>USB-A or USB-C, plus NFC</td><td>FIDO2, U2F</td></tr>
+<tr><td>SoloKeys Solo V2</td><td>USB-A or USB-C, plus NFC</td><td>FIDO2, U2F, open firmware</td></tr>
+<tr><td>Token2 T2F2 NFC</td><td>USB-C or USB-A, plus NFC</td><td>FIDO2, U2F</td></tr>
+</table>
+<p>Whatever you pick, register two keys on every account: a key cannot be copied, so the second one is your only backup.</p>
+<footer>
+<p>Prices, buying advice and the full model-by-model comparison: <a href="https://www.pwdfortress.com/en/blog/best-hardware-security-key-comparison-2026">YubiKey vs Token2 vs Titan: which security key in 2026</a> on PwdFortress.</p>
+</footer>
+</main>
+<script>
+const f=document.getElementById('f'),out=document.getElementById('out');
+function run(){
+ const port=f.port.value,light=f.light.value==='yes',open=f.open.value==='yes';
+ const extra=[...f.querySelectorAll('input[name=extra]:checked')].map(e=>e.value);
+ let r=[];
+ if(light){r.push('YubiKey 5Ci: the only family here with a Lightning plug, and it carries every YubiKey 5 protocol.');}
+ else if(extra.length){
+  r.push('YubiKey 5'+(port==='c'?'C':'')+' NFC: the only family in this list with '+extra.map(x=>({totp:'TOTP on the key',pgp:'OpenPGP',piv:'PIV',hmac:'HMAC challenge-response'})[x]).join(', ')+'.');
+  if(open)r.push('Open firmware and these protocols do not overlap here: SoloKeys Solo V2 is open but FIDO2 and U2F only.');
+ } else if(open){r.push('SoloKeys Solo V2 USB-'+port.toUpperCase()+': open firmware, FIDO2 and U2F, NFC included.');}
+ else {r.push('Any FIDO2 key fits, so pick by price and vendor: Token2 T2F2 NFC, Yubico Security Key '+(port==='c'?'C ':'')+'NFC, Google Titan USB-'+port.toUpperCase()+' + NFC or SoloKeys Solo V2.');}
+ out.innerHTML='<strong>Fits you:</strong><br>'+r.join('<br>');
+}
+f.addEventListener('change',run);run();
+</script>
+</body>
+</html>
